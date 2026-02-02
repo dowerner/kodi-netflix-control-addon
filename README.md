@@ -9,6 +9,9 @@ A Kodi addon that launches and controls the [netflix-remote-control](https://git
 - **Session Management**: Save and restore Netflix login sessions
 - **Auto-Update**: Optionally checks for updates on launch
 - **Kiosk Mode**: Fullscreen browser experience
+- **Remote App Support**: Play/pause controls work from Kodi remote apps (Kore, Yatse)
+- **Session Reuse**: Re-launching the addon reconnects to running Netflix session
+- **Background Service**: Maintains player state even when navigating away
 
 ## Requirements
 
@@ -32,6 +35,11 @@ Or copy the folder directly to your Kodi addons directory:
 cp -r script.netflix.launcher ~/.kodi/addons/
 ```
 
+Or use the development install script:
+```bash
+./dev-install.sh
+```
+
 ## Usage
 
 1. Launch from **Programs** → **Netflix Launcher**
@@ -49,6 +57,12 @@ cp -r script.netflix.launcher ~/.kodi/addons/
 | Menu/Context | Open search |
 | Info | Refresh UI |
 | Mute | Toggle mute |
+
+### Focus Behavior
+
+- If you navigate away from Netflix (e.g., press Home), the Netflix browser continues running in the background
+- You can re-launch the addon from Programs to get back to Netflix
+- Play/pause commands from remote apps will still work when Netflix is in player mode
 
 ## Configuration
 
@@ -85,26 +99,59 @@ Press the Info button on your remote to refresh UI element discovery.
 ### Netflix login issues
 Go to addon settings and clear the Session PIN, then restart the addon to log in again.
 
+### Remote app not showing play/pause
+The addon needs the netflix-remote-control API to report playback state. See [UPSTREAM_CHANGES.md](UPSTREAM_CHANGES.md) for required API enhancements.
+
 ## Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                    Kodi + Netflix Launcher                   │
-├─────────────────────────────────────────────────────────────┤
-│                                                              │
-│  ┌─────────────┐     ┌──────────────────┐     ┌───────────┐ │
-│  │  default.py │────▶│    launcher.py    │────▶│  Browser  │ │
-│  │  (entry)    │     │  (subprocess)     │     │  (Kiosk)  │ │
-│  └─────────────┘     └──────────────────┘     └───────────┘ │
-│        │                     │                              │
-│        ▼                     ▼                              │
-│  ┌─────────────┐     ┌──────────────────┐                   │
-│  │   Input     │────▶│   api_client.py  │                   │
-│  │   Window    │     │   (REST API)     │                   │
-│  └─────────────┘     └──────────────────┘                   │
-│                                                              │
-└─────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│                    Kodi + Netflix Launcher                       │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  ┌─────────────┐     ┌──────────────────┐     ┌───────────────┐ │
+│  │  default.py │────▶│    launcher.py    │────▶│   Browser     │ │
+│  │  (script)   │     │  (subprocess)     │     │   (Kiosk)     │ │
+│  └─────────────┘     └──────────────────┘     └───────────────┘ │
+│        │                     │                        ▲         │
+│        ▼                     ▼                        │         │
+│  ┌─────────────┐     ┌──────────────────┐    ┌───────┴───────┐ │
+│  │   Input     │────▶│   api_client.py  │◀───│ netflix-      │ │
+│  │   Window    │     │   (REST API)     │    │ remote-control│ │
+│  └─────────────┘     └──────────────────┘    └───────────────┘ │
+│        │                     ▲                                  │
+│        ▼                     │                                  │
+│  ┌─────────────┐     ┌──────┴───────────┐                      │
+│  │  service.py │────▶│  netflix_player  │                      │
+│  │ (background)│     │  (Kodi player)   │                      │
+│  └─────────────┘     └──────────────────┘                      │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
 ```
+
+## Development
+
+### File Structure
+
+```
+script.netflix.launcher/
+├── addon.xml                 # Addon manifest (script + service)
+├── default.py                # Manual launch entry point
+├── service.py                # Background service
+└── resources/
+    ├── settings.xml          # Configuration UI
+    ├── language/             # Localization
+    └── lib/
+        ├── api_client.py     # REST API wrapper
+        ├── input_window.py   # Input capture window
+        ├── installer.py      # GitHub clone/venv setup
+        ├── launcher.py       # Process management
+        └── netflix_player.py # Kodi player integration
+```
+
+### Upstream API Requirements
+
+Some features require enhancements to the netflix-remote-control API. See [UPSTREAM_CHANGES.md](UPSTREAM_CHANGES.md) for details.
 
 ## License
 

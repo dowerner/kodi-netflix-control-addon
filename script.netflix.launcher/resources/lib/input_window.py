@@ -221,28 +221,34 @@ class NetflixInputHandler:
     the subprocess health and Kodi abort requests.
     """
 
-    def __init__(self, api_client: NetflixAPIClient, launcher):
+    def __init__(self, api_client: NetflixAPIClient, launcher=None, player=None):
         """
         Initialize the input handler.
 
         Args:
             api_client: The NetflixAPIClient instance.
-            launcher: The NetflixLauncher instance for process monitoring.
+            launcher: The NetflixLauncher instance for process monitoring (optional).
+            player: The NetflixPlayer instance for playback control (optional).
         """
         self.api_client = api_client
         self.launcher = launcher
+        self.player = player
         self.window = None
         self.monitor = xbmc.Monitor()
+        self._focus_check_counter = 0
 
-    def run(self):
+    def run(self, check_focus_loss: bool = True):
         """
         Run the input handler.
 
         Shows the input window and monitors for exit conditions.
         Returns when the window is closed or an exit condition is met.
 
+        Args:
+            check_focus_loss: If True, detect when window loses focus and exit gracefully.
+
         Returns:
-            String indicating exit reason: 'stop', 'abort', 'process_died', 'error'
+            String indicating exit reason: 'stop', 'abort', 'process_died', 'focus_lost', 'error'
         """
         xbmc.log("Netflix Input Handler: Starting", xbmc.LOGINFO)
 
@@ -254,6 +260,7 @@ class NetflixInputHandler:
         self.window.show()
 
         exit_reason = None
+        self._focus_check_counter = 0
 
         try:
             # Main loop - monitor for exit conditions
@@ -268,12 +275,21 @@ class NetflixInputHandler:
                     break
 
                 # Check if the netflix-remote-control process is still running
-                if not self.launcher.is_running():
+                if self.launcher and not self.launcher.is_running():
                     xbmc.log(
                         "Netflix Input Handler: Process died",
                         xbmc.LOGWARNING
                     )
                     exit_reason = "process_died"
+                    break
+
+                # Check if window lost focus (user navigated away)
+                if check_focus_loss and self._check_focus_lost():
+                    xbmc.log(
+                        "Netflix Input Handler: Window lost focus",
+                        xbmc.LOGINFO
+                    )
+                    exit_reason = "focus_lost"
                     break
 
                 # Sleep briefly to avoid busy-waiting
@@ -294,7 +310,7 @@ class NetflixInputHandler:
             exit_reason = "error"
 
         finally:
-            # Clean up
+            # Clean up window
             if self.window:
                 try:
                     self.window.close()
@@ -308,3 +324,64 @@ class NetflixInputHandler:
         )
 
         return exit_reason
+
+    def _check_focus_lost(self) -> bool:
+        """
+        Check if the window has lost focus.
+
+        Uses a counter to avoid false positives during initialization
+        and brief focus changes.
+
+        Returns:
+            True if focus appears to be lost, False otherwise.
+        """
+        if not self.window:
+            return True
+
+        # Get the current focused control/window info
+        # xbmcgui.getCurrentWindowId() returns the ID of the current window
+        try:
+            current_window_id = xbmcgui.getCurrentWindowId()
+            our_window_id = self.window.getProperty("window_id") or "unknown"
+            
+            # Check if our window is still visible
+            # Note: This is a heuristic - Kodi's window system is complex
+            is_visible = True
+            
+            # Use the window's built-in visibility check if available
+            try:
+                # Some Kodi versions have isVisible()
+                if hasattr(self.window, 'isVisible'):
+                    is_visible = self.window.isVisible()
+            except Exception:
+                pass
+
+            # If not visible, increment counter and check threshold
+            if not is_visible:
+                self._focus_check_counter += 1
+                # Require multiple consecutive checks to confirm focus loss
+                # This avoids false positives during brief UI changes
+                if self._focus_check_counter >= 3:
+                    return True
+            else:
+                # Reset counter if window is visible
+                self._focus_check_counter = 0
+
+            return False
+
+        except Exception as e:
+            xbmc.log(
+                f"Netflix Input Handler: Focus check error: {e}",
+                xbmc.LOGDEBUG
+            )
+            return False
+
+    def show_window(self):
+        """
+        Show the input window if it exists but is hidden.
+
+        Used when re-focusing the Netflix experience.
+        """
+        if self.window:
+            self.window.show()
+            self._focus_check_counter = 0

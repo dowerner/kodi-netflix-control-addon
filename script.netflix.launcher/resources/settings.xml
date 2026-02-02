@@ -65,8 +65,18 @@
         </category>
         <!--CATEGORY: Installation-->
         <category id="installation" label="30300" help="">
+            <!--GROUP: Maintenance-->
+            <group id="1" label="30307">
+                <setting id="reinstall_app" type="action" label="30308" help="30309">
+                    <level>0</level>
+                    <data>RunScript(script.netflix.launcher,action=reinstall)</data>
+                    <control type="button" format="action">
+                        <close>true</close>
+                    </control>
+                </setting>
+            </group>
             <!--GROUP: Installation Options-->
-            <group id="1" label="30306">
+            <group id="2" label="30306">
                 <setting id="install_path" type="string" label="30301" help="">
                     <level>2</level>
                     <default></default>

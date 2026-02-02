@@ -239,3 +239,14 @@ class NetflixAPIClient:
     def clear_session(self) -> None:
         """Clear stored session."""
         self._post("/auth/clear")
+
+    # Browser control
+
+    def focus_browser(self) -> None:
+        """
+        Bring the browser window to the foreground.
+        
+        Note: This requires the upstream netflix-remote-control API
+        to implement the /control/focus endpoint.
+        """
+        self._post("/control/focus")

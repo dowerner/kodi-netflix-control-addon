@@ -98,3 +98,15 @@ msgstr ""
 msgctxt "#30306"
 msgid "Installation Options"
 msgstr ""
+
+msgctxt "#30307"
+msgid "Maintenance"
+msgstr ""
+
+msgctxt "#30308"
+msgid "Reinstall Netflix Remote Control"
+msgstr ""
+
+msgctxt "#30309"
+msgid "Download and reinstall the netflix-remote-control application from GitHub. Use this if the application is not working correctly."
+msgstr ""
