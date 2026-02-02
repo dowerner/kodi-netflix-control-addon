@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="script.netflix.launcher"
+       name="Netflix Launcher"
+       version="0.1.0"
+       provider-name="Netflix Control Project">
+    <requires>
+        <import addon="xbmc.python" version="3.0.0"/>
+    </requires>
+    <extension point="xbmc.python.script"
+               library="default.py">
+        <provides>executable</provides>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+        <platform>linux</platform>
+        <summary lang="en_GB">Launch and control Netflix via remote</summary>
+        <description lang="en_GB">A Kodi addon that launches the netflix-remote-control application, enabling a TV-like Netflix experience controlled via CEC/remote inputs. Designed for systems like Ubuntu, Debian, and Raspberry Pi OS.</description>
+        <license>MIT</license>
+        <language>en</language>
+        <assets>
+            <icon>icon.png</icon>
+            <fanart>fanart.jpg</fanart>
+        </assets>
+    </extension>
+</addon>

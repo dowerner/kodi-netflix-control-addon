@@ -1,0 +1,1 @@
+# Netflix Launcher addon library

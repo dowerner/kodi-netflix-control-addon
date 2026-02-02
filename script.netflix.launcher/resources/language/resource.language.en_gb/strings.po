@@ -1,0 +1,100 @@
+# Kodi Media Center language file
+# Addon Name: Netflix Launcher
+# Addon id: script.netflix.launcher
+# Addon Provider: Netflix Control Project
+msgid ""
+msgstr ""
+"Project-Id-Version: script.netflix.launcher\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2024-01-01 00:00+0000\n"
+"PO-Revision-Date: 2024-01-01 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: English\n"
+"Language: en_GB\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Category: General
+msgctxt "#30100"
+msgid "General"
+msgstr ""
+
+msgctxt "#30101"
+msgid "API Port"
+msgstr ""
+
+msgctxt "#30102"
+msgid "API Host"
+msgstr ""
+
+msgctxt "#30103"
+msgid "Browser Path"
+msgstr ""
+
+msgctxt "#30104"
+msgid "Select Browser Executable"
+msgstr ""
+
+msgctxt "#30105"
+msgid "Enable Kiosk Mode"
+msgstr ""
+
+msgctxt "#30106"
+msgid "API Settings"
+msgstr ""
+
+msgctxt "#30107"
+msgid "Browser Settings"
+msgstr ""
+
+# Category: Session
+msgctxt "#30200"
+msgid "Session"
+msgstr ""
+
+msgctxt "#30201"
+msgid "Force Logout on Exit"
+msgstr ""
+
+msgctxt "#30202"
+msgid "Session PIN"
+msgstr ""
+
+msgctxt "#30203"
+msgid "Enter Session PIN"
+msgstr ""
+
+msgctxt "#30204"
+msgid "Session Options"
+msgstr ""
+
+# Category: Installation
+msgctxt "#30300"
+msgid "Installation"
+msgstr ""
+
+msgctxt "#30301"
+msgid "Installation Path"
+msgstr ""
+
+msgctxt "#30302"
+msgid "Select Installation Directory"
+msgstr ""
+
+msgctxt "#30303"
+msgid "Auto-update on Launch"
+msgstr ""
+
+msgctxt "#30304"
+msgid "GitHub Repository URL"
+msgstr ""
+
+msgctxt "#30305"
+msgid "GitHub Branch"
+msgstr ""
+
+msgctxt "#30306"
+msgid "Installation Options"
+msgstr ""
